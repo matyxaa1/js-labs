@@ -1,0 +1,114 @@
+class Library {
+  constructor({ books = [], users = [], loans = [] } = {}) {
+    this.books = books;
+    this.users = users;
+    this.loans = loans;
+    this.currentUser = null;
+  }
+
+  find({ query = "", genre = "", sortKey = "", sortDir = 1 } = {}) {
+    const text = query.trim().toLowerCase();
+    const result = this.books.filter(book =>
+      (!genre || book.genre === genre) &&
+      (book.title.toLowerCase().includes(text) || book.author.toLowerCase().includes(text))
+    );
+    if (sortKey) {
+      result.sort((a, b) => {
+        const x = a[sortKey], y = b[sortKey];
+        const diff = typeof x === "string" ? x.localeCompare(y, "ru") : x - y;
+        return diff * sortDir;
+      });
+    }
+    return result;
+  }
+
+  getActiveLoans(userId) {
+    return this.loans.filter(l => l.userId === userId && l.returnedAt === null);
+  }
+
+  takeBook(bookId) {
+    if (!this.currentUser) throw new Error("Войдите, чтобы взять книгу");
+    const book = this.books.find(b => b.id === bookId);
+    if (!book) throw new Error("Книга не найдена");
+    if (!book.available || this.loans.some(l => l.bookId === bookId && !l.returnedAt)) {
+      throw new Error("Книга уже выдана");
+    }
+    const loan = {
+      id: Math.max(0, ...this.loans.map(l => l.id)) + 1,
+      bookId, userId: this.currentUser.id,
+      takenAt: new Date().toISOString().slice(0, 10),
+      returnedAt: null, rating: null
+    };
+    this.loans.push(loan);
+    book.available = false;
+    return loan;
+  }
+
+  // 4.3
+  login(login, password) {
+    const user = this.users.find(u => u.login === login && u.password === password);
+    if (!user) throw new Error("Неверный логин или пароль");
+    this.currentUser = user;
+    return user;
+  }
+
+  logout() {
+    this.currentUser = null;
+  }
+
+  // 4.4
+  addBook(data) {
+    const title = String(data.title ?? "").trim();
+    const author = String(data.author ?? "").trim();
+    const year = Number(data.year);
+    if (title.length < 2) throw new Error("Введите название от двух символов");
+    if (!author) throw new Error("Укажите автора");
+    if (!Number.isInteger(year) || year < 1450 || year > 2026) {
+      throw new Error("Год должен быть целым числом от 1450 до 2026");
+    }
+    if (!["Роман", "Повесть", "Фантастика"].includes(data.genre)) {
+      throw new Error("Выберите жанр из списка");
+    }
+    const book = {
+      id: Math.max(0, ...this.books.map(b => b.id)) + 1,
+      title, author, year, genre: data.genre, rating: 0,
+      condition: data.condition || "new", available: data.available ?? true
+    };
+    this.books.push(book);
+    return book;
+  }
+
+  // 4.5
+  getHistory(userId = this.currentUser?.id) {
+    return this.loans.filter(l => l.userId === userId && l.returnedAt !== null);
+  }
+
+  myLoan(loanId) {
+    if (!this.currentUser) throw new Error("Сначала войдите");
+    const loan = this.loans.find(l => l.id === loanId && l.userId === this.currentUser.id);
+    if (!loan) throw new Error("Выдача не найдена");
+    return loan;
+  }
+
+  returnBook(loanId) {
+    const loan = this.myLoan(loanId);
+    if (loan.returnedAt) throw new Error("Книга уже возвращена");
+    const book = this.books.find(b => b.id === loan.bookId);
+    if (!book) throw new Error("Книга не найдена");
+    loan.returnedAt = new Date().toISOString().slice(0, 10);
+    book.available = !this.loans.some(l => l.bookId === book.id && !l.returnedAt);
+  }
+
+  rateLoan(loanId, rating) {
+    const loan = this.myLoan(loanId);
+    if (!loan.returnedAt) throw new Error("Сначала верните книгу");
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new Error("Выберите оценку от 1 до 5");
+    }
+    loan.rating = rating;
+    const rated = this.loans.filter(l => l.bookId === loan.bookId && l.rating !== null);
+    const sum = rated.reduce((total, l) => total + l.rating, 0);
+    const book = this.books.find(b => b.id === loan.bookId);
+    book.rating = Number((sum / rated.length).toFixed(1));
+  }
+}

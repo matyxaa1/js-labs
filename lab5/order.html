@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Порядок событий</title>
+  <style>body {max-width: 640px; margin: 3rem auto; padding: 1rem; font: 18px/1.6 sans-serif} li {font-family: monospace}</style>
+  <script defer src="order.js"></script>
+  <script defer src="order2.js"></script>
+</head>
+<body>
+  <h1>Порядок выполнения скриптов</h1>
+  <ol id="log"></ol>
+  <script>
+    function logStep(text) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      document.getElementById("log").append(item);
+      console.log(text);
+    }
+    logStep("Встроенный скрипт");
+    document.addEventListener("DOMContentLoaded", () => logStep("DOMContentLoaded"));
+    window.addEventListener("load", () => logStep("load"));
+  </script>
+</body>
+</html>

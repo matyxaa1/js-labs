@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Библиотека</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+    th[data-sort] { cursor: pointer; }
+    .unavailable { color: #999; }
+    .hidden { display: none; }
+    .highlight { background: #fff3b0; }
+    .error { color: #c00; }
+    .star { color: #e0a800; }
+    body { color:#1e3040; line-height:1.45; font-family:Arial,sans-serif; }
+    h1,h2,h3 { margin: 12px 0; color:#173e4c; }
+    nav,form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    a { color:#00665f; }
+    input,button,select { font:inherit; border:1px solid #aebfc1; border-radius:5px; padding:5px 9px; }
+    button { background:#12675f; color:white; cursor:pointer; border-color:transparent; }
+    button:disabled { background:#e9eeee; color:#526263; cursor:default; }
+    th { background:#e8f3f1; }
+    th[aria-sort="ascending"]::after { content:" ↑"; }
+    th[aria-sort="descending"]::after { content:" ↓"; }
+    th,td { border-color:#dbe4e5; }
+    table { margin-top:14px; }
+    section { border-top:1px solid #dbe4e5; margin:18px 0; overflow-x:auto; }
+    fieldset { border:1px solid #dbe4e5; border-radius:5px; }
+    li { margin-bottom:7px; }
+    p:empty { display:none; }
+    #message:not(:empty) { position:sticky; top:0; background:#edf6f5; padding:10px; }
+    footer { border-top:1px solid #dbe4e5; padding:14px 0; }
+  </style>
+  <script src="data.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header id="top">
+    <h1>Городская библиотека</h1>
+    <nav>
+      <a href="#catalog">Каталог</a>
+      <a href="#add">Добавить книгу</a>
+      <a href="#my">Мои книги</a>
+    </nav>
+    <p id="auth">Гость. <button id="login-btn" type="button">Войти</button></p>
+  </header>
+
+  <main>
+    <section id="login" class="hidden">
+      <h2>Вход</h2>
+      <form id="login-form" novalidate>
+        <label>Логин <input name="login" required></label>
+        <label>Пароль <input name="password" type="password" required></label>
+        <button type="submit">Войти</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </section>
+
+    <section id="catalog">
+      <h2>Каталог</h2>
+      <form id="search-form">
+        <input type="search" name="q" placeholder="Название или автор">
+        <select name="genre">
+          <option value="">Все жанры</option>
+          <option value="Роман">Роман</option>
+          <option value="Фантастика">Фантастика</option>
+          <option value="Повесть">Повесть</option>
+        </select>
+        <button type="submit">Найти</button>
+      </form>
+
+      <table id="books">
+        <thead>
+          <tr>
+            <th data-sort="title">Название</th>
+            <th data-sort="author">Автор</th>
+            <th data-sort="year">Год</th>
+            <th data-sort="genre">Жанр</th>
+            <th data-sort="rating">Рейтинг</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="add">
+      <h2>Добавить книгу</h2>
+      <form id="add-form" novalidate>
+        <label>Название <input name="title" required minlength="2"></label>
+        <label>Автор <input name="author" required></label>
+        <label>Год <input name="year" type="number" min="1450" max="2026"></label>
+        <label>Жанр
+          <select name="genre" required>
+            <option value="">— выберите —</option>
+            <option value="Роман">Роман</option>
+            <option value="Фантастика">Фантастика</option>
+            <option value="Повесть">Повесть</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Состояние</legend>
+          <label><input type="radio" name="condition" value="new" checked> Новая</label>
+          <label><input type="radio" name="condition" value="used"> Б/у</label>
+        </fieldset>
+        <label><input type="checkbox" name="available" checked> Доступна для выдачи</label>
+        <button type="submit">Добавить</button>
+        <button type="reset">Очистить</button>
+        <p id="add-error" class="error"></p>
+      </form>
+    </section>
+
+    <section id="my">
+      <h2>Мои книги</h2>
+      <ul id="my-list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <small>© Городская библиотека, <span id="year">2020</span></small>
+  </footer>
+
+</body>
+</html>
