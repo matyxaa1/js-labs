@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Библиотека</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/jquery-3.7.1.min.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="console.js" defer></script>
+</head>
+<body>
+  <header id="top" inert>
+    <h1>Городская библиотека</h1>
+    <nav aria-label="Разделы">
+      <a href="#catalog">Каталог</a>
+      <a href="#add">Добавить книгу</a>
+      <a href="#my">Мои книги</a>
+    </nav>
+    <p id="auth">Гость. <button id="login-btn" type="button">Войти</button></p>
+  </header>
+
+  <p id="message" role="status"></p>
+  <button type="button" id="retry" hidden>Повторить загрузку</button>
+  <main inert>
+    <section id="login" class="hidden">
+      <h2>Вход</h2>
+      <p>Учебные профили <b>anna</b> и <b>boris</b>. При первом входе придумайте учебный пароль для этого браузера.</p>
+      <form id="login-form" novalidate>
+        <label>Логин <input name="login" autocomplete="username" required></label>
+        <label>Пароль <input name="password" type="password" required></label>
+        <button type="submit">Войти</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="catalog">
+      <h2>Каталог <small id="count"></small></h2>
+      <form id="search-form">
+        <input type="search" name="q" aria-label="Название или автор" placeholder="Название или автор">
+        <select name="genre" aria-label="Жанр">
+          <option value="">Все жанры</option>
+          <option value="Роман">Роман</option>
+          <option value="Фантастика">Фантастика</option>
+          <option value="Повесть">Повесть</option>
+        </select>
+        <button type="submit">Найти</button>
+      </form>
+
+      <div class="scroll"><table id="books" aria-label="Книги">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="title"><button type="button">Название</button></th>
+            <th scope="col" data-sort="author"><button type="button">Автор</button></th>
+            <th scope="col" data-sort="year"><button type="button">Год</button></th>
+            <th scope="col" data-sort="genre"><button type="button">Жанр</button></th>
+            <th scope="col" data-sort="rating"><button type="button">Рейтинг</button></th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="add">
+      <h2>Добавить книгу</h2>
+      <form id="add-form" novalidate>
+        <label>Название <input name="title" required minlength="2"></label>
+        <label>Автор <input name="author" required></label>
+        <label>Год <input name="year" required type="number" min="1450" max="2026"></label>
+        <label>Жанр
+          <select name="genre" required>
+            <option value="">Выберите жанр</option>
+            <option value="Роман">Роман</option>
+            <option value="Фантастика">Фантастика</option>
+            <option value="Повесть">Повесть</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Состояние</legend>
+          <label><input type="radio" name="condition" value="new" checked> Новая</label>
+          <label><input type="radio" name="condition" value="used"> Б/у</label>
+        </fieldset>
+        <label><input type="checkbox" name="available" checked> Доступна для выдачи</label>
+        <button type="submit">Добавить</button>
+        <button type="reset">Очистить</button>
+        <p id="add-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="my">
+      <h2>Мои книги</h2>
+      <p id="my-note"></p>
+      <ul id="my-list"></ul>
+      <h3>История</h3>
+      <ul id="history"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <small>Городская библиотека, <span id="year">2020</span></small>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+
+</body>
+</html>
